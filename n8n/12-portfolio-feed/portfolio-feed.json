@@ -28,7 +28,7 @@
             {
               "id": "assign-1",
               "name": "listings",
-              "value": "airbnb:42307961, booking:abramovic2, vrbo:3089012",
+              "value": "airbnb:42307961, vrbo:3089012",
               "type": "string"
             },
             {

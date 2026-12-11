@@ -53,11 +53,11 @@ Re-run on a schedule and append a run-date column to build a comps-and-occupancy
 
 ```bash
 # 1) Discover listings in the market
-curl -sS "https://api.stayingapi.com/v1/search?location=Split,HR&checkIn=2026-07-13&checkOut=2026-07-20&platforms=airbnb,vrbo,booking&sort=price_asc&limit=20" \
+curl -sS "https://api.stayingapi.com/v1/search?location=Split,HR&checkIn=2027-07-13&checkOut=2027-07-20&platforms=airbnb,vrbo,booking&sort=price_asc&limit=20" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 
 # 2) Price one discovered listing precisely (repeat for your top N)
-curl -sS "https://api.stayingapi.com/v1/price?platform=airbnb&listingId=42307961&checkIn=2026-07-13&checkOut=2026-07-20&adults=2&currency=EUR" \
+curl -sS "https://api.stayingapi.com/v1/price?platform=airbnb&listingId=42307961&checkIn=2027-07-13&checkOut=2027-07-20&adults=2&currency=EUR" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 ```
 
@@ -67,7 +67,7 @@ curl -sS "https://api.stayingapi.com/v1/price?platform=airbnb&listingId=42307961
 import { StayingApiClient } from '@stayingapi/sdk';
 
 const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
-const dates = { checkIn: '2026-07-13', checkOut: '2026-07-20', adults: 2, currency: 'EUR' };
+const dates = { checkIn: '2027-07-13', checkOut: '2027-07-20', adults: 2, currency: 'EUR' };
 
 // 1) discover
 const { data: listings } = await scout.search({

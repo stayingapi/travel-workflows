@@ -51,10 +51,10 @@ Check `meta.warnings[]` and skip any comp that could not be resolved this run.
 
 ```bash
 # Price one comp (repeat per listing in the set)…
-curl -sS "https://api.stayingapi.com/v1/price?platform=booking&listingId=abramovic2&checkIn=2026-07-13&checkOut=2026-07-20&currency=EUR" \
+curl -sS "https://api.stayingapi.com/v1/price?platform=booking&listingId=hr/andrija&checkIn=2027-07-13&checkOut=2027-07-20&currency=EUR" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 # …and its availability over the same window
-curl -sS "https://api.stayingapi.com/v1/availability?platform=booking&listingId=abramovic2&startDate=2026-07-13&endDate=2026-07-20&onlyAvailable=true" \
+curl -sS "https://api.stayingapi.com/v1/availability?platform=booking&listingId=hr/andrija&startDate=2027-07-13&endDate=2027-07-20&onlyAvailable=true" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 ```
 
@@ -65,9 +65,9 @@ import { StayingApiClient } from '@stayingapi/sdk';
 
 const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 const platform = 'booking';
-const compSet = ['abramovic2', 'amadria-park', 'hotel-x'];
-const yourId = 'abramovic2';
-const dates = { checkIn: '2026-07-13', checkOut: '2026-07-20', currency: 'EUR' };
+const compSet = ['hr/andrija', 'hr/jakov', 'hr/jure'];
+const yourId = 'hr/andrija';
+const dates = { checkIn: '2027-07-13', checkOut: '2027-07-20', currency: 'EUR' };
 
 const rows = [];
 for (const listingId of compSet) {

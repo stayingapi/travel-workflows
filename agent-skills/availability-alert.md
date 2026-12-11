@@ -51,7 +51,7 @@ what you have.
 ### Example — REST
 
 ```bash
-curl -sS "https://api.stayingapi.com/v1/availability?platform=airbnb&listingId=42307961&startDate=2026-07-13&endDate=2026-07-20&onlyAvailable=true" \
+curl -sS "https://api.stayingapi.com/v1/availability?platform=airbnb&listingId=42307961&startDate=2027-07-13&endDate=2027-07-20&onlyAvailable=true" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 ```
 
@@ -65,8 +65,8 @@ const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 const { data } = await scout.availability({
   platform: 'airbnb',
   listingId: '42307961',
-  startDate: '2026-07-13',
-  endDate: '2026-07-20',
+  startDate: '2027-07-13',
+  endDate: '2027-07-20',
   onlyAvailable: true,
 });
 

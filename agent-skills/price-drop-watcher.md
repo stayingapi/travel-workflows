@@ -50,7 +50,7 @@ Honour retries with backoff on `upstream_unavailable`/`upstream_timeout`.
 ### Example — REST
 
 ```bash
-curl -sS "https://api.stayingapi.com/v1/price?platform=booking&listingId=abramovic2&checkIn=2026-07-13&checkOut=2026-07-20&adults=2&currency=EUR" \
+curl -sS "https://api.stayingapi.com/v1/price?platform=booking&listingId=hr/andrija&checkIn=2027-07-13&checkOut=2027-07-20&adults=2&currency=EUR" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 ```
 
@@ -64,9 +64,9 @@ const threshold = 2000; // alert at/below this total
 
 const { data } = await scout.price({
   platform: 'booking',
-  listingId: 'abramovic2',
-  checkIn: '2026-07-13',
-  checkOut: '2026-07-20',
+  listingId: 'hr/andrija',
+  checkIn: '2027-07-13',
+  checkOut: '2027-07-20',
   adults: 2,
   currency: 'EUR',
 });

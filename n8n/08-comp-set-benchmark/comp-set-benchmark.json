@@ -34,13 +34,13 @@
             {
               "id": "assign-2",
               "name": "listingIds",
-              "value": "abramovic2,amadria-park,hotel-x",
+              "value": "hr/andrija,hr/jakov,hr/jure",
               "type": "string"
             },
             {
               "id": "assign-3",
               "name": "yourListingId",
-              "value": "abramovic2",
+              "value": "hr/andrija",
               "type": "string"
             },
             {

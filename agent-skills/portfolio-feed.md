@@ -52,9 +52,9 @@ platform never sinks the whole digest. Current per-call credit costs are on the 
 
 ```bash
 # For each saved listing: detail, a real price for your dates, and recent reviews.
-curl -sS "https://api.stayingapi.com/v1/listing/airbnb/42307961?checkIn=2026-07-13&checkOut=2026-07-20" \
+curl -sS "https://api.stayingapi.com/v1/listing/airbnb/42307961?checkIn=2027-07-13&checkOut=2027-07-20" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
-curl -sS "https://api.stayingapi.com/v1/price?platform=airbnb&listingId=42307961&checkIn=2026-07-13&checkOut=2026-07-20" \
+curl -sS "https://api.stayingapi.com/v1/price?platform=airbnb&listingId=42307961&checkIn=2027-07-13&checkOut=2027-07-20" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 curl -sS "https://api.stayingapi.com/v1/reviews?platform=airbnb&listingId=42307961&limit=5&sort=recent" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
@@ -69,9 +69,9 @@ const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 
 const portfolio = [
   { platform: 'airbnb', listingId: '42307961' },
-  { platform: 'booking', listingId: 'abramovic2' },
+  { platform: 'booking', listingId: 'hr/andrija' },
 ];
-const dates = { checkIn: '2026-07-13', checkOut: '2026-07-20' };
+const dates = { checkIn: '2027-07-13', checkOut: '2027-07-20' };
 
 const digest = [];
 for (const { platform, listingId } of portfolio) {

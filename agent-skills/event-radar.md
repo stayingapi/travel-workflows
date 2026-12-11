@@ -47,10 +47,10 @@ are on the pricing page.
 
 ```bash
 # Scan the market for the event window…
-curl -sS "https://api.stayingapi.com/v1/search?location=Split,HR&checkIn=2026-07-13&checkOut=2026-07-20&platforms=airbnb,booking&limit=40" \
+curl -sS "https://api.stayingapi.com/v1/search?location=Split,HR&checkIn=2027-07-13&checkOut=2027-07-20&platforms=airbnb,booking&limit=40" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 # …then compare a bellwether property's cross-OTA price
-curl -sS "https://api.stayingapi.com/v1/price-compare?name=Hotel%20X%20Split&location=Split,HR&checkIn=2026-07-13&checkOut=2026-07-20" \
+curl -sS "https://api.stayingapi.com/v1/price-compare?name=Hotel%20X%20Split&location=Split,HR&checkIn=2027-07-13&checkOut=2027-07-20" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 ```
 
@@ -63,8 +63,8 @@ const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 
 const { data } = await scout.search({
   location: 'Split, HR',
-  checkIn: '2026-07-13',
-  checkOut: '2026-07-20',
+  checkIn: '2027-07-13',
+  checkOut: '2027-07-20',
   platforms: ['airbnb', 'booking'],
   limit: 40,
 });

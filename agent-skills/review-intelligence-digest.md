@@ -50,7 +50,7 @@ compare normalized averages; attach names via `GET /v1/listing/{platform}/{id}`.
 ### Example — REST
 
 ```bash
-curl -sS "https://api.stayingapi.com/v1/reviews?platform=booking&listingId=abramovic2&limit=40&sort=recent" \
+curl -sS "https://api.stayingapi.com/v1/reviews?platform=booking&listingId=hr/andrija&limit=40&sort=recent" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 ```
 
@@ -63,7 +63,7 @@ const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 
 const { data } = await scout.reviews({
   platform: 'booking',
-  listingId: 'abramovic2',
+  listingId: 'hr/andrija',
   limit: 40,
   sort: 'recent',
 });

@@ -46,7 +46,7 @@ follow the link programmatically. Surface `data.median` only as an optional "you
 ### Example — REST
 
 ```bash
-curl -sS "https://api.stayingapi.com/v1/price-compare?name=Hotel%20X%20Sibenik&location=Sibenik,HR&checkIn=2026-07-13&checkOut=2026-07-20&currency=EUR" \
+curl -sS "https://api.stayingapi.com/v1/price-compare?name=D-Resort%20Sibenik&location=Sibenik,HR&checkIn=2027-07-13&checkOut=2027-07-20&currency=EUR" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 ```
 
@@ -58,10 +58,10 @@ import { StayingApiClient } from '@stayingapi/sdk';
 const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 
 const { data } = await scout.priceCompare({
-  name: 'Hotel X Sibenik',
+  name: 'D-Resort Sibenik',
   location: 'Sibenik, HR',
-  checkIn: '2026-07-13',
-  checkOut: '2026-07-20',
+  checkIn: '2027-07-13',
+  checkOut: '2027-07-20',
   currency: 'EUR',
 });
 
