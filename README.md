@@ -2,6 +2,8 @@
 
 # StayingAPI Workflows
 
+StayingAPI is a hotel and vacation rental data API for apps and AI agents.
+
 Ready-to-use accommodation & travel automations for your AI agent or favorite tool. Each turns availability, search & price data into something useful — alerts, reports, datasets. Use them as a **skill for your AI agent** ([`agent-skills/`](agent-skills/)) or import them into **n8n** ([`n8n/`](n8n/)).
 
 **[Get a free key — no card →](https://stayingapi.com/signup)** · Rendered catalog: [https://stayingapi.com/workflows](https://stayingapi.com/workflows)
@@ -17,9 +19,9 @@ Ready-to-use accommodation & travel automations for your AI agent or favorite to
 - **Review-intelligence digest → weekly reputation report** — Pull normalized reviews for a property on a schedule and deliver a weekly digest — average rating, recurring themes, and the latest complaints to act on.
 - **Competitor rate & availability benchmark → report** — Benchmark your listing’s rate and availability against a defined comp-set and get a weekly position report.
 - **Agent-native scouting via MCP** — Connect StayingAPI as a Claude/Cursor MCP connector and scout stays, compare prices and check availability conversationally — no keys pasted.
-- **Booking-ready cheapest-link resolver** — Resolve a property + dates to the single cheapest bookable link (with price and OTA) as clean JSON — for a concierge bot, a "book now" button, or an internal tool.
+- **Booking-ready cheapest-link resolver** — Resolve a property + dates to the single cheapest booking link (with price and OTA) as clean JSON, for a concierge bot, a "book now" button, or an internal tool.
 - **Event / peak-date demand radar** — Watch supply and prices around an event or peak date-window in a city and get alerted when demand tightens.
-- **Portfolio price & occupancy feed** — A daily digest across a saved set of listings — price, rating and recent reviews per listing in one report.
+- **Portfolio price, rating & reviews feed** — A daily digest across a saved set of listings — price, rating and recent reviews per listing in one report.
 
 ## Two ways to run each one
 

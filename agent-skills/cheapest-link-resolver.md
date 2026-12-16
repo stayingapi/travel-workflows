@@ -1,31 +1,31 @@
 ---
 name: stayingapi-cheapest-link-resolver
-description: Resolve a property + dates to the single cheapest bookable link (with price and OTA) as clean JSON — for a concierge bot, a "book now" button, or an internal tool. Powered by the StayingAPI REST API / MCP server.
+description: Resolve a property + dates to the single cheapest booking link (with price and OTA) as clean JSON, for a concierge bot, a "book now" button, or an internal tool. Powered by the StayingAPI REST API / MCP server.
 version: 1.0.0
 homepage: https://stayingapi.com/workflows/cheapest-link-resolver
 license: Proprietary — see https://stayingapi.com/terms
 tools: [price-compare]
-auth: bearer-api-key | oauth2-pkce
+auth: bearer-api-key (REST) | oauth2-pkce (MCP)
 ---
 
 # Booking-ready cheapest-link resolver
 
-Sometimes you do not want a report — you want the answer: the one cheapest bookable link for this property on these dates, as a clean object a bot or a button can act on. This workflow calls the flagship price-compare endpoint, keeps only offers that carry a bookable URL, sorts by total price, and returns the single cheapest — OTA, price, currency, deep link, and the savings versus the median. It is the "resolve to a deal link" primitive behind a concierge assistant, a checkout CTA, or an internal booking tool.
+Sometimes you do not want a report; you want the answer: the one cheapest booking link for this property on these dates, as a clean object a bot or a button can act on. This workflow calls the flagship price-compare endpoint, keeps only offers that carry a booking URL, sorts by total price, and returns the single cheapest: OTA, price, currency, booking link (usually through Google Hotels), and the savings versus the median. It is the "resolve to a deal link" primitive behind a concierge assistant, a checkout CTA, or an internal booking tool.
 
 - **Base URL:** `https://api.stayingapi.com/v1` (REST) · **MCP:** `https://mcp.stayingapi.com/mcp`
-- **Auth:** `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`).
+- **Auth:** REST: `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`). MCP: OAuth 2.1 sign-in in the client (API keys are not accepted on MCP).
 - **Get a free key** (no card): https://stayingapi.com/signup · Full machine contract: https://api.stayingapi.com/openapi.json
 
 ## Steps
 
 1. **Provide the property and dates** — Give the workflow a property name (plus an optional location to disambiguate), check-in / check-out, occupancy and a currency.
-2. **Compare every OTA offer** — It calls GET /v1/price-compare, which resolves the property and returns every OTA offer for the dates, each with a bookable url, plus computed min and median.
-3. **Resolve to the single cheapest link** — The transform keeps only offers that carry a bookable URL, sorts by total price, and returns the single cheapest as a clean object — OTA, price, deep link, and savings vs. median.
+2. **Compare the OTA offers** — It calls GET /v1/price-compare, which resolves the property and returns the OTA offers it finds for the dates, each with a booking url, plus computed min and median.
+3. **Resolve to the single cheapest link** — The transform keeps only offers that carry a booking URL, sorts by total price, and returns the single cheapest as a clean object: OTA, price, booking link (usually through Google Hotels), and savings vs. median.
 4. **Return / deliver the deal link** — The compact JSON is returned to a webhook (for a bot or a "book now" button) or posted to Slack/Telegram — a one-call primitive you can drop into any surface.
 
 ## When to use this
 
-The user wants the **single cheapest bookable link** for a known stay — not a report — to hand to a
+The user wants the **single cheapest booking link** for a known stay (not a report) to hand to a
 bot, a "book now" button, or an internal tool. Use the flagship `compare_prices` /
 `GET /v1/price-compare` endpoint and resolve to one deal link.
 
@@ -36,7 +36,7 @@ bot, a "book now" button, or an internal tool. Use the flagship `compare_prices`
 2. Call `GET /v1/price-compare`.
 3. Keep only `data.offers[]` that have a `url` **and** a numeric `totalPrice`; sort ascending; the
    first is your answer. Return `{ ota, totalPrice, currency, bookUrl, savingsVsMedian }`.
-4. If no offer has a bookable url, return an explicit "no bookable offer" result — never a guess.
+4. If no offer has a booking url, return an explicit "no offer with a link" result, never a guess.
 
 ## Keep it a primitive
 
@@ -78,10 +78,26 @@ On an MCP-capable runtime, connect the StayingAPI server at **https://mcp.stayin
 
 ## Async & partial failures
 
-A live call that has to scrape returns `202` + a `jobId`; poll `GET /v1/jobs/{jobId}` (free)
-until `data.status` is `completed`, then read `data.result`. The `@stayingapi/sdk` auto-polls.
-On a fan-out, check `meta.partial` and `meta.platformResults[]` — report what succeeded and note
-any `meta.warnings[]`.
+A live call that has to scrape returns `202` with `data.jobId`, `data.pollUrl` and
+`data.estimatedSeconds` (the `202` itself charges 0). Poll `GET /v1/jobs/{jobId}` (free)
+until `data.status` is TERMINAL — `completed` **or** `failed`. `estimatedSeconds` is a
+typical duration, not a deadline: Booking.com jobs can take 2–4 minutes, so don't give up early.
+
+- **`completed`** → the payload is at `data.result` (the same schema the sync call returns;
+  `data` itself is just `{jobId, result, status}`). `meta` carries `partial`,
+  `platformResults[]` and `warnings[]`. A completed job may still return an **empty**
+  result (`data.result: []`) — the reason is in `meta.warnings[]` (e.g. `no_results`), and
+  empty results charge 0.
+- **`failed`** → HTTP is still **200**, not an HTTP error. The failure is nested at
+  `data.error` (`code`, `type`, `message`, `retryable`). Detect it with
+  `data.status === "failed"`, **not** a top-level `error`. `creditsCharged` is 0, and `meta`
+  carries only `{requestId, creditsCharged, platforms}` — do **not** read `partial`,
+  `platformResults` or `warnings` on a failed job.
+
+Pace your polling: honour the `Retry-After` header, back off between attempts, and cap the
+number of attempts. A tight loop hits `429 rate_limit_exceeded` (120 requests/minute).
+
+The `@stayingapi/sdk` auto-polls and applies this contract for you.
 
 ## Credit awareness
 

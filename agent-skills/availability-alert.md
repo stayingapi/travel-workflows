@@ -5,27 +5,27 @@ version: 1.0.0
 homepage: https://stayingapi.com/workflows/availability-alert
 license: Proprietary — see https://stayingapi.com/terms
 tools: [availability, listing]
-auth: bearer-api-key | oauth2-pkce
+auth: bearer-api-key (REST) | oauth2-pkce (MCP)
 ---
 
 # Property availability watch → alert
 
-Given a known listing (or a batch) and a date window, poll day-by-day availability on a schedule and alert the instant a wanted date becomes bookable. It calls GET /v1/availability with onlyAvailable=true, flattens the returned calendar, de-dups against the previous run so you are only pinged on a real change, and posts the newly-available dates. This is the automation twin of the App’s availability-alert saved search.
+Given a known listing (or up to 12 Vrbo listings) and a date window, poll day-by-day availability on a schedule and alert the instant a wanted date becomes bookable. It calls GET /v1/availability with onlyAvailable=true, flattens the returned calendar, de-dups against the previous run so you are only pinged on a real change, and posts the newly-available dates.
 
 - **Base URL:** `https://api.stayingapi.com/v1` (REST) · **MCP:** `https://mcp.stayingapi.com/mcp`
-- **Auth:** `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`).
+- **Auth:** REST: `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`). MCP: OAuth 2.1 sign-in in the client (API keys are not accepted on MCP).
 - **Get a free key** (no card): https://stayingapi.com/signup · Full machine contract: https://api.stayingapi.com/openapi.json
 
 ## Steps
 
-1. **Pick the listing and the date window** — Set the platform, the listing id (or a full listing URL), and the start / end dates to watch (window ≤ 365 days, not in the past).
+1. **Pick the listing and the date window** — Set the platform, the listing id (or a full listing URL), and the start / end dates to watch (window ≤ 365 days, not in the past). For Booking.com, give the id as country/id (for example hr/abramovic2) or add the country: Booking.com ids are not unique across countries.
 2. **Poll availability on a schedule** — Every few hours the workflow calls GET /v1/availability with onlyAvailable=true, returning the day-by-day calendar for the listing.
 3. **Detect what newly became available** — A Code node flattens the calendar to the bookable dates and compares them to the previous run (stored in n8n static data), so you are alerted only when the available set changes — no duplicate pings.
 4. **Send the availability alert** — When a wanted date opens up, a message listing the newly-available dates is posted to Slack — swap the last node for email, Telegram, a webhook or Discord.
 
 ## When to use this
 
-The user wants to know when a specific stay (or one of a batch) becomes bookable over a date
+The user wants to know when a specific stay (or one of up to 12 Vrbo listings) becomes bookable over a date
 window — e.g. "tell me when this Airbnb opens up for my week." Reach for `availability`.
 
 ## How to do it
@@ -81,10 +81,30 @@ On an MCP-capable runtime, connect the StayingAPI server at **https://mcp.stayin
 
 ## Async & partial failures
 
-A live call that has to scrape returns `202` + a `jobId`; poll `GET /v1/jobs/{jobId}` (free)
-until `data.status` is `completed`, then read `data.result`. The `@stayingapi/sdk` auto-polls.
-On a fan-out, check `meta.partial` and `meta.platformResults[]` — report what succeeded and note
-any `meta.warnings[]`.
+A live call that has to scrape returns `202` with `data.jobId`, `data.pollUrl` and
+`data.estimatedSeconds` (the `202` itself charges 0). Poll `GET /v1/jobs/{jobId}` (free)
+until `data.status` is TERMINAL — `completed` **or** `failed`. `estimatedSeconds` is a
+typical duration, not a deadline: Booking.com jobs can take 2–4 minutes, so don't give up early.
+
+- **`completed`** → the payload is at `data.result` (the same schema the sync call returns;
+  `data` itself is just `{jobId, result, status}`). `meta` carries `partial`,
+  `platformResults[]` and `warnings[]`. A completed job may still return an **empty**
+  result (`data.result: []`) — the reason is in `meta.warnings[]` (e.g. `no_results`), and
+  empty results charge 0.
+- **`failed`** → HTTP is still **200**, not an HTTP error. The failure is nested at
+  `data.error` (`code`, `type`, `message`, `retryable`). Detect it with
+  `data.status === "failed"`, **not** a top-level `error`. `creditsCharged` is 0, and `meta`
+  carries only `{requestId, creditsCharged, platforms}` — do **not** read `partial`,
+  `platformResults` or `warnings` on a failed job.
+
+Pace your polling: honour the `Retry-After` header, back off between attempts, and cap the
+number of attempts. A tight loop hits `429 rate_limit_exceeded` (120 requests/minute).
+
+The `@stayingapi/sdk` auto-polls and applies this contract for you.
+
+## Platform coverage for this workflow
+
+This workflow calls `/v1/listing`, which `google` does **not** support — those return `400 platform_not_enabled`. Scope this workflow to `airbnb`, `booking` or `vrbo` for that step. (`google` is fine for search, availability, price and price-compare.)
 
 ## Credit awareness
 

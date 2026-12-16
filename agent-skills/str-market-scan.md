@@ -5,7 +5,7 @@ version: 1.0.0
 homepage: https://stayingapi.com/workflows/str-market-scan
 license: Proprietary — see https://stayingapi.com/terms
 tools: [search, price, listing]
-auth: bearer-api-key | oauth2-pkce
+auth: bearer-api-key (REST) | oauth2-pkce (MCP)
 ---
 
 # STR market scan → Google Sheet dataset
@@ -13,7 +13,7 @@ auth: bearer-api-key | oauth2-pkce
 Underwriting a short-term-rental market means one repeatable dataset: what is listed, on which platform, at what price, with how many beds and what rating. This workflow fans a search across platforms to discover listings in your area and dates, keeps the top N, re-prices each precisely with the dedicated price endpoint, and appends a normalized row per listing — name, platform, beds, occupancy, rating (on its native scale), nightly and total price, and URL — to a Google Sheet or CSV. Re-run it on a cadence to build a time series for comps and occupancy signals.
 
 - **Base URL:** `https://api.stayingapi.com/v1` (REST) · **MCP:** `https://mcp.stayingapi.com/mcp`
-- **Auth:** `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`).
+- **Auth:** REST: `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`). MCP: OAuth 2.1 sign-in in the client (API keys are not accepted on MCP).
 - **Get a free key** (no card): https://stayingapi.com/signup · Full machine contract: https://api.stayingapi.com/openapi.json
 
 ## Steps
@@ -53,7 +53,7 @@ Re-run on a schedule and append a run-date column to build a comps-and-occupancy
 
 ```bash
 # 1) Discover listings in the market
-curl -sS "https://api.stayingapi.com/v1/search?location=Split,HR&checkIn=2027-07-13&checkOut=2027-07-20&platforms=airbnb,vrbo,booking&sort=price_asc&limit=20" \
+curl -sS "https://api.stayingapi.com/v1/search?location=Split%2C%20Croatia&checkIn=2027-07-13&checkOut=2027-07-20&platforms=airbnb,vrbo,booking&sort=price_asc&limit=20" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 
 # 2) Price one discovered listing precisely (repeat for your top N)
@@ -71,7 +71,7 @@ const dates = { checkIn: '2027-07-13', checkOut: '2027-07-20', adults: 2, curren
 
 // 1) discover
 const { data: listings } = await scout.search({
-  location: 'Split, HR',
+  location: 'Split, Croatia',
   platforms: ['airbnb', 'vrbo', 'booking'],
   sort: 'price_asc',
   limit: 20,
@@ -101,10 +101,30 @@ console.table(rows);
 
 ## Async & partial failures
 
-A live call that has to scrape returns `202` + a `jobId`; poll `GET /v1/jobs/{jobId}` (free)
-until `data.status` is `completed`, then read `data.result`. The `@stayingapi/sdk` auto-polls.
-On a fan-out, check `meta.partial` and `meta.platformResults[]` — report what succeeded and note
-any `meta.warnings[]`.
+A live call that has to scrape returns `202` with `data.jobId`, `data.pollUrl` and
+`data.estimatedSeconds` (the `202` itself charges 0). Poll `GET /v1/jobs/{jobId}` (free)
+until `data.status` is TERMINAL — `completed` **or** `failed`. `estimatedSeconds` is a
+typical duration, not a deadline: Booking.com jobs can take 2–4 minutes, so don't give up early.
+
+- **`completed`** → the payload is at `data.result` (the same schema the sync call returns;
+  `data` itself is just `{jobId, result, status}`). `meta` carries `partial`,
+  `platformResults[]` and `warnings[]`. A completed job may still return an **empty**
+  result (`data.result: []`) — the reason is in `meta.warnings[]` (e.g. `no_results`), and
+  empty results charge 0.
+- **`failed`** → HTTP is still **200**, not an HTTP error. The failure is nested at
+  `data.error` (`code`, `type`, `message`, `retryable`). Detect it with
+  `data.status === "failed"`, **not** a top-level `error`. `creditsCharged` is 0, and `meta`
+  carries only `{requestId, creditsCharged, platforms}` — do **not** read `partial`,
+  `platformResults` or `warnings` on a failed job.
+
+Pace your polling: honour the `Retry-After` header, back off between attempts, and cap the
+number of attempts. A tight loop hits `429 rate_limit_exceeded` (120 requests/minute).
+
+The `@stayingapi/sdk` auto-polls and applies this contract for you.
+
+## Platform coverage for this workflow
+
+This workflow calls `/v1/listing`, which `google` does **not** support — those return `400 platform_not_enabled`. Scope this workflow to `airbnb`, `booking` or `vrbo` for that step. (`google` is fine for search, availability, price and price-compare.)
 
 ## Credit awareness
 

@@ -5,7 +5,7 @@ version: 1.0.0
 homepage: https://stayingapi.com/workflows/event-radar
 license: Proprietary — see https://stayingapi.com/terms
 tools: [search, availability, price-compare]
-auth: bearer-api-key | oauth2-pkce
+auth: bearer-api-key (REST) | oauth2-pkce (MCP)
 ---
 
 # Event / peak-date demand radar
@@ -13,7 +13,7 @@ auth: bearer-api-key | oauth2-pkce
 Around a concert, conference or holiday weekend, accommodation supply tightens and prices climb — and the window to react is short. This radar scans the market for a city and date-window on a schedule (GET /v1/search), tracks the available-listing count and median price against the previous run, deep-checks a bellwether listing’s availability and cross-OTA price, and alerts when supply drops or prices rise beyond your thresholds — a pricing-opportunity signal for hosts and an early demand read for investors.
 
 - **Base URL:** `https://api.stayingapi.com/v1` (REST) · **MCP:** `https://mcp.stayingapi.com/mcp`
-- **Auth:** `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`).
+- **Auth:** REST: `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`). MCP: OAuth 2.1 sign-in in the client (API keys are not accepted on MCP).
 - **Get a free key** (no card): https://stayingapi.com/signup · Full machine contract: https://api.stayingapi.com/openapi.json
 
 ## Steps
@@ -47,10 +47,10 @@ are on the pricing page.
 
 ```bash
 # Scan the market for the event window…
-curl -sS "https://api.stayingapi.com/v1/search?location=Split,HR&checkIn=2027-07-13&checkOut=2027-07-20&platforms=airbnb,booking&limit=40" \
+curl -sS "https://api.stayingapi.com/v1/search?location=Split%2C%20Croatia&checkIn=2027-07-13&checkOut=2027-07-20&platforms=airbnb,booking&limit=40" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 # …then compare a bellwether property's cross-OTA price
-curl -sS "https://api.stayingapi.com/v1/price-compare?name=Hotel%20X%20Split&location=Split,HR&checkIn=2027-07-13&checkOut=2027-07-20" \
+curl -sS "https://api.stayingapi.com/v1/price-compare?name=Hotel%20X%20Split&location=Split%2C%20Croatia&checkIn=2027-07-13&checkOut=2027-07-20" \
   -H "Authorization: Bearer $STAYINGAPI_KEY"
 ```
 
@@ -62,7 +62,7 @@ import { StayingApiClient } from '@stayingapi/sdk';
 const scout = new StayingApiClient({ apiKey: process.env.STAYINGAPI_KEY });
 
 const { data } = await scout.search({
-  location: 'Split, HR',
+  location: 'Split, Croatia',
   checkIn: '2027-07-13',
   checkOut: '2027-07-20',
   platforms: ['airbnb', 'booking'],
@@ -77,10 +77,26 @@ console.log('supply', supply, 'median', median); // compare to your last run to 
 
 ## Async & partial failures
 
-A live call that has to scrape returns `202` + a `jobId`; poll `GET /v1/jobs/{jobId}` (free)
-until `data.status` is `completed`, then read `data.result`. The `@stayingapi/sdk` auto-polls.
-On a fan-out, check `meta.partial` and `meta.platformResults[]` — report what succeeded and note
-any `meta.warnings[]`.
+A live call that has to scrape returns `202` with `data.jobId`, `data.pollUrl` and
+`data.estimatedSeconds` (the `202` itself charges 0). Poll `GET /v1/jobs/{jobId}` (free)
+until `data.status` is TERMINAL — `completed` **or** `failed`. `estimatedSeconds` is a
+typical duration, not a deadline: Booking.com jobs can take 2–4 minutes, so don't give up early.
+
+- **`completed`** → the payload is at `data.result` (the same schema the sync call returns;
+  `data` itself is just `{jobId, result, status}`). `meta` carries `partial`,
+  `platformResults[]` and `warnings[]`. A completed job may still return an **empty**
+  result (`data.result: []`) — the reason is in `meta.warnings[]` (e.g. `no_results`), and
+  empty results charge 0.
+- **`failed`** → HTTP is still **200**, not an HTTP error. The failure is nested at
+  `data.error` (`code`, `type`, `message`, `retryable`). Detect it with
+  `data.status === "failed"`, **not** a top-level `error`. `creditsCharged` is 0, and `meta`
+  carries only `{requestId, creditsCharged, platforms}` — do **not** read `partial`,
+  `platformResults` or `warnings` on a failed job.
+
+Pace your polling: honour the `Retry-After` header, back off between attempts, and cap the
+number of attempts. A tight loop hits `429 rate_limit_exceeded` (120 requests/minute).
+
+The `@stayingapi/sdk` auto-polls and applies this contract for you.
 
 ## Credit awareness
 

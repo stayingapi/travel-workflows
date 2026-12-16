@@ -5,7 +5,7 @@ version: 1.0.0
 homepage: https://stayingapi.com/workflows/comp-set-benchmark
 license: Proprietary — see https://stayingapi.com/terms
 tools: [price, availability, listing]
-auth: bearer-api-key | oauth2-pkce
+auth: bearer-api-key (REST) | oauth2-pkce (MCP)
 ---
 
 # Competitor rate & availability benchmark → report
@@ -13,12 +13,12 @@ auth: bearer-api-key | oauth2-pkce
 For a defined comp-set of listings, pull each one’s price and day-by-day availability, then benchmark your own listing against the set — where your rate ranks, the cheapest and median rates, and an occupancy signal from how many dates each comp has open. It fans the comp-set out, calls GET /v1/price and GET /v1/availability per listing, and correlates both into one report. A revenue-management staple, on a schedule.
 
 - **Base URL:** `https://api.stayingapi.com/v1` (REST) · **MCP:** `https://mcp.stayingapi.com/mcp`
-- **Auth:** `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`).
+- **Auth:** REST: `Authorization: Bearer stay_live_…` (free sandbox: `stay_test_…`). MCP: OAuth 2.1 sign-in in the client (API keys are not accepted on MCP).
 - **Get a free key** (no card): https://stayingapi.com/signup · Full machine contract: https://api.stayingapi.com/openapi.json
 
 ## Steps
 
-1. **Define the comp-set and your listing** — List the platform, the comma-separated listing ids for the whole comp-set (including your own), which id is yours, and the stay dates.
+1. **Define the comp-set and your listing** — List the platform, the comma-separated listing ids for the whole comp-set (including your own), which id is yours, and the stay dates. For Booking.com, give the id as country/id (for example hr/andrija) or add the country: Booking.com ids are not unique across countries.
 2. **Price every listing in the set** — The workflow fans the comp-set out and calls GET /v1/price for each listing and the dates, returning a real total per competitor.
 3. **Check each listing’s availability** — It also calls GET /v1/availability per listing over the window, so occupancy density (how many dates each comp has open) feeds the benchmark.
 4. **Build and deliver the benchmark** — A Code node correlates price and availability by listing, ranks the rates, flags where you sit versus the cheapest and median, and posts the report to Slack — swap for email or a Google Sheet for a weekly digest.
@@ -81,10 +81,30 @@ console.log('your rank', rank, 'of', rows.length, '· cheapest', rows[0].total);
 
 ## Async & partial failures
 
-A live call that has to scrape returns `202` + a `jobId`; poll `GET /v1/jobs/{jobId}` (free)
-until `data.status` is `completed`, then read `data.result`. The `@stayingapi/sdk` auto-polls.
-On a fan-out, check `meta.partial` and `meta.platformResults[]` — report what succeeded and note
-any `meta.warnings[]`.
+A live call that has to scrape returns `202` with `data.jobId`, `data.pollUrl` and
+`data.estimatedSeconds` (the `202` itself charges 0). Poll `GET /v1/jobs/{jobId}` (free)
+until `data.status` is TERMINAL — `completed` **or** `failed`. `estimatedSeconds` is a
+typical duration, not a deadline: Booking.com jobs can take 2–4 minutes, so don't give up early.
+
+- **`completed`** → the payload is at `data.result` (the same schema the sync call returns;
+  `data` itself is just `{jobId, result, status}`). `meta` carries `partial`,
+  `platformResults[]` and `warnings[]`. A completed job may still return an **empty**
+  result (`data.result: []`) — the reason is in `meta.warnings[]` (e.g. `no_results`), and
+  empty results charge 0.
+- **`failed`** → HTTP is still **200**, not an HTTP error. The failure is nested at
+  `data.error` (`code`, `type`, `message`, `retryable`). Detect it with
+  `data.status === "failed"`, **not** a top-level `error`. `creditsCharged` is 0, and `meta`
+  carries only `{requestId, creditsCharged, platforms}` — do **not** read `partial`,
+  `platformResults` or `warnings` on a failed job.
+
+Pace your polling: honour the `Retry-After` header, back off between attempts, and cap the
+number of attempts. A tight loop hits `429 rate_limit_exceeded` (120 requests/minute).
+
+The `@stayingapi/sdk` auto-polls and applies this contract for you.
+
+## Platform coverage for this workflow
+
+This workflow calls `/v1/listing`, which `google` does **not** support — those return `400 platform_not_enabled`. Scope this workflow to `airbnb`, `booking` or `vrbo` for that step. (`google` is fine for search, availability, price and price-compare.)
 
 ## Credit awareness
 

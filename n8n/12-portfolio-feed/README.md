@@ -1,6 +1,6 @@
 <!-- generated: DO NOT EDIT BY HAND — produced by apps/web/scripts/export-github-repos.ts from content/workflows/portfolio-feed.ts. Edit the config + re-run. -->
 
-# Portfolio price & occupancy feed — n8n
+# Portfolio price, rating & reviews feed — n8n
 
 A daily digest across a saved set of listings — price, rating and recent reviews per listing in one report.
 

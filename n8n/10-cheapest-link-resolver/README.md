@@ -2,7 +2,7 @@
 
 # Booking-ready cheapest-link resolver — n8n
 
-Resolve a property + dates to the single cheapest bookable link (with price and OTA) as clean JSON — for a concierge bot, a "book now" button, or an internal tool.
+Resolve a property + dates to the single cheapest booking link (with price and OTA) as clean JSON, for a concierge bot, a "book now" button, or an internal tool.
 
 ## Import
 
