@@ -32,7 +32,7 @@ reviews with each **native rating scale preserved and echoed**.
 ## How to do it
 
 1. Call `GET /v1/reviews` with `platform` + `listingId` (or `url`), `limit`, `sort=recent`.
-   Paginate with `meta.pagination.nextCursor` if you need more than one page.
+   One call returns up to 100 reviews; reviews do not paginate.
 2. Read `ratingScale` on each review and **normalize before averaging** (5 vs 10 scales differ).
 3. Summarize: the average on the native scale, recurring themes/complaints in `text`, and the most
    recent low ratings (e.g. rating ≤ 60% of scale). YOU are the summarizer on the agent path.
