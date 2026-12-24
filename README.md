@@ -22,13 +22,14 @@ Ready-to-use accommodation & travel automations for your AI agent or favorite to
 - **Booking-ready cheapest-link resolver** — Resolve a property + dates to the single cheapest booking link (with price and OTA) as clean JSON, for a concierge bot, a "book now" button, or an internal tool.
 - **Event / peak-date demand radar** — Watch supply and prices around an event or peak date-window in a city and get alerted when demand tightens.
 - **Portfolio price, rating & reviews feed** — A daily digest across a saved set of listings — price, rating and recent reviews per listing in one report.
+- **Nightly rate recommender** — Every morning, price your competitors on Booking.com and Airbnb and get a suggested rate for each of the next 14 nights, with the reason, in Google Sheets and Slack.
 
 ## Two ways to run each one
 
 - **AI agent** — install the `SKILL.md` from [`agent-skills/`](agent-skills/); your agent is the brain, no separate AI key needed.
 - **n8n** — import the JSON from [`n8n/`](n8n/); the transforms are plain JavaScript, so no LLM key is required.
 
-_11 of the 12 workflows ship an n8n import; the MCP-native ones are agent/MCP-only._
+_12 of the 13 workflows ship an n8n import; the MCP-native ones are agent/MCP-only._
 
 ## Credits
 

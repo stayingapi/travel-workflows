@@ -1,0 +1,2113 @@
+{
+  "name": "Recommend your nightly rate from competitor prices with StayingAPI, OpenAI, Sheets and Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Start each morning\n\nRuns at 7 every morning or when you click, and keeps every rule and limit in one place.",
+        "height": 690,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        30
+      ],
+      "id": "167a410b-6edd-5cb8-8dea-7bb86d786073",
+      "name": "Start each morning"
+    },
+    {
+      "parameters": {
+        "content": "## Load your sheet\n\nReads the competitors you track and your own rate for each night from Google Sheets.",
+        "height": 510,
+        "width": 540,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        210
+      ],
+      "id": "50ef468d-d184-5368-94ff-3e6417f828aa",
+      "name": "Load your sheet"
+    },
+    {
+      "parameters": {
+        "content": "## Check your credits\n\nReads your StayingAPI balance first, for free, and tells Slack if it can't, so nothing is spent blind.",
+        "height": 510,
+        "width": 360,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        210
+      ],
+      "id": "00127f7f-2f22-598f-9a6c-da5aed0b56d6",
+      "name": "Check your credits"
+    },
+    {
+      "parameters": {
+        "content": "## Plan today's prices\n\nPicks the nights to price today, nearest first, and warns Slack when your credit cap skips some.",
+        "height": 510,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        210
+      ],
+      "id": "ba83d7da-90d9-5113-82b6-98fb5fe38bf6",
+      "name": "Plan today's prices"
+    },
+    {
+      "parameters": {
+        "content": "## Ask for each price\n\nAsks for one price at a time, so a retry can never charge you twice for the same stay.",
+        "height": 330,
+        "width": 840,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1860,
+        210
+      ],
+      "id": "79a6e37f-7089-55e4-aa14-60c48554c62a",
+      "name": "Ask for each price"
+    },
+    {
+      "parameters": {
+        "content": "## Wait for slow answers\n\nSome prices take a while: waits as long as the API asks, and retries a rate limit or outage once.",
+        "height": 690,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2740,
+        30
+      ],
+      "id": "89ff732f-a6dd-52cf-a0bc-c9c2a9cb6aab",
+      "name": "Wait for slow answers"
+    },
+    {
+      "parameters": {
+        "content": "## Keep today's prices\n\nSaves every answer to History, so nights checked weekly still have a recent price to compare.",
+        "height": 330,
+        "width": 620,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3180,
+        210
+      ],
+      "id": "40ffb1a4-a91c-522a-a687-294f34da7a0c",
+      "name": "Keep today's prices"
+    },
+    {
+      "parameters": {
+        "content": "## Suggest a rate\n\nRules, not AI, set each night's number, so every suggestion traces back to a reason you can check.",
+        "height": 330,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3840,
+        210
+      ],
+      "id": "8f06a3c8-cf52-545c-921d-ce7e44a57e42",
+      "name": "Suggest a rate"
+    },
+    {
+      "parameters": {
+        "content": "## Explain with AI (optional)\n\nOpenAI turns the rule reasons into one plain sentence per night; if it fails, the rule text is used.",
+        "height": 510,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4280,
+        210
+      ],
+      "id": "00ad309d-4945-5ad7-a4e1-b72e686290b7",
+      "name": "Explain with AI (optional)"
+    },
+    {
+      "parameters": {
+        "content": "## Build the digest\n\nCombines the nights and writes one Slack message with the biggest suggested changes first.",
+        "height": 330,
+        "width": 840,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4720,
+        210
+      ],
+      "id": "4c2febb0-711f-52e1-880c-c27e06ea6b99",
+      "name": "Build the digest"
+    },
+    {
+      "parameters": {
+        "content": "## Ask for approval (optional)\n\nOff by default: approve or skip today's suggestions in Slack before they are marked approved.",
+        "height": 330,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5600,
+        30
+      ],
+      "id": "0ba8a0a3-d4a8-5049-bd2a-ad295056c73f",
+      "name": "Ask for approval (optional)"
+    },
+    {
+      "parameters": {
+        "content": "## Or just post\n\nWithout approval, the digest goes straight to Slack and the nights are saved as suggestions.",
+        "height": 330,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5600,
+        390
+      ],
+      "id": "d87b90c4-7929-5331-becb-f9c9a4fbd84a",
+      "name": "Or just post"
+    },
+    {
+      "parameters": {
+        "content": "## Save the suggestions\n\nEach night gets a row in Suggested rates with its reason, ready to apply in your channel manager.",
+        "height": 330,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6040,
+        210
+      ],
+      "id": "4b8a1ce7-1947-553c-b2fd-6c59c23ecfaf",
+      "name": "Save the suggestions"
+    },
+    {
+      "parameters": {
+        "content": "## Report failed prices\n\nFailed prices cost nothing; Slack lists them with request ids you can quote to support.",
+        "height": 330,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3180,
+        750
+      ],
+      "id": "890a89e3-72ec-550e-bf54-9cd36c9e8b47",
+      "name": "Report failed prices"
+    },
+    {
+      "parameters": {
+        "content": "## Alert on crashes\n\nIf a step crashes, Slack names it; this needs the workflow set as its own error workflow.",
+        "height": 330,
+        "width": 400,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3620,
+        750
+      ],
+      "id": "aa8d9281-c04e-519b-b1c5-eac484dd082c",
+      "name": "Alert on crashes"
+    },
+    {
+      "parameters": {
+        "content": "## Try it: sample data\n\nRun this first, no accounts needed: six fictional competitors and your rates over three nights.",
+        "height": 330,
+        "width": 620,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1130
+      ],
+      "id": "533d37d7-7774-5409-ad88-0d2ea5bea055",
+      "name": "Try it: sample data"
+    },
+    {
+      "parameters": {
+        "content": "## See one change\n\nRaising your floor from 120 to 140 moves one night's suggestion from 122 to 140; the other two nights stay the same.",
+        "height": 330,
+        "width": 840,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        1130
+      ],
+      "id": "b0390bf9-eb80-50ed-80c7-ae4596de3040",
+      "name": "See one change"
+    },
+    {
+      "parameters": {
+        "content": "## Set up your sheet first\nTabs **Competitors** (name, platform: booking or airbnb, listing_id, active) and **My rates** (date as YYYY-MM-DD, my_rate), plus empty **History** and **Suggested rates**.",
+        "height": 374,
+        "width": 314,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        456,
+        330
+      ],
+      "id": "71338d2e-8966-548e-bad1-721795e8acfa",
+      "name": "Set up your sheet"
+    },
+    {
+      "parameters": {
+        "content": "## Recommend your nightly rate from competitor prices with StayingAPI, OpenAI, Sheets and Slack\n\n### How it works\nHelps hotels and holiday rentals price each night. Every morning at 7 it reads your competitors and your rates from Google Sheets, gets today's Booking.com and Airbnb prices with [StayingAPI](https://stayingapi.com/?utm_source=github&utm_medium=marketplace&utm_campaign=stayingapi-github-rate-recommender), and suggests a rate for each night. Clear rules set the number, within your floor and ceiling; OpenAI only explains the reason. Suggestions go to your sheet and one Slack message. Nothing is changed on your booking channels.\n\nA typical day (5 competitors, 14 nights) uses about 70 credits. Prices are per stay, and taxes may not be included.\n\n### Setup\n- [ ] Run **Try with sample data** first: no accounts needed.\n- [ ] Add a free [StayingAPI key](https://stayingapi.com/signup?utm_source=github&utm_medium=marketplace&utm_campaign=stayingapi-github-rate-recommender) to the three StayingAPI nodes; connect Google Sheets, Slack and OpenAI.\n- [ ] Create the sheet in the red note with 3 or more competitors of your own kind; pick it in the Sheets nodes.\n- [ ] Set your floor, ceiling and Slack channel in **Your settings**.\n- [ ] Set this workflow as its own error workflow, then click **Run now**.\n\n### Customization\nSet `ask_approval` to true to approve in Slack first. [Price docs](https://stayingapi.com/docs/endpoints/price?utm_source=github&utm_medium=marketplace&utm_campaign=stayingapi-github-rate-recommender).",
+        "height": 600,
+        "width": 540
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -600,
+        30
+      ],
+      "id": "9f3de4f4-6063-58f0-9091-6e94f09e8c67",
+      "name": "Overview"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "6245cb4d-541e-542d-9683-93d746d3c173",
+      "name": "Every morning at 7",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        40,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e070f8e2-6218-5c1e-8179-8b731693fe45",
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        40,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3b3aa122-d905-56cb-b3c4-8f27fa032e09",
+              "name": "api_base",
+              "type": "string",
+              "value": "https://api.stayingapi.com/v1"
+            },
+            {
+              "id": "d54e6a72-12e4-5a52-a9ac-0a9ff0168532",
+              "name": "nights_ahead",
+              "type": "number",
+              "value": 14
+            },
+            {
+              "id": "8523bdcb-e21b-5ba8-850a-2a9e9e7334d3",
+              "name": "check_daily_nights",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "801dcb13-8622-5940-b206-a3952cd4d773",
+              "name": "check_others_every_days",
+              "type": "number",
+              "value": 7
+            },
+            {
+              "id": "df018ea8-090e-5017-9311-6bbfbc377969",
+              "name": "nights",
+              "type": "number",
+              "value": 1
+            },
+            {
+              "id": "ddcdf266-3e8a-5074-bb74-967c3254388f",
+              "name": "adults",
+              "type": "number",
+              "value": 2
+            },
+            {
+              "id": "fcc5b3c0-fb8a-5cac-be36-2bacd282b6dd",
+              "name": "currency",
+              "type": "string",
+              "value": "EUR"
+            },
+            {
+              "id": "bc17d48c-e836-5ebb-880d-fefaf1a0e29a",
+              "name": "floor",
+              "type": "number",
+              "value": 80
+            },
+            {
+              "id": "e04a1190-97e4-538c-b192-3950f752bf93",
+              "name": "ceiling",
+              "type": "number",
+              "value": 400
+            },
+            {
+              "id": "e848c0c9-b7ea-595b-a206-8ba3395be332",
+              "name": "position_pct",
+              "type": "number",
+              "value": 0
+            },
+            {
+              "id": "b58e85ce-02f4-5e1d-9df5-4c4dd00b7164",
+              "name": "sold_out_high_pct",
+              "type": "number",
+              "value": 50
+            },
+            {
+              "id": "0daa0ca6-5a40-5b57-9f76-dd494f717327",
+              "name": "demand_step_pct",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "3ace5440-49e7-5db8-b9ba-ee7c2dde3251",
+              "name": "max_move_pct",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "5e0bc939-3b16-54f2-bb62-431553e1ad8d",
+              "name": "min_competitors",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "41add0ae-7037-5038-bb57-128295da64e6",
+              "name": "max_credits_per_run",
+              "type": "number",
+              "value": 75
+            },
+            {
+              "id": "f948ce2d-568d-53e3-a98d-28aafa727c63",
+              "name": "use_ai_explanations",
+              "type": "boolean",
+              "value": true
+            },
+            {
+              "id": "24493912-af6b-547a-ba9a-c1e779d9e90d",
+              "name": "ask_approval",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "0ba4dbfd-2f8b-5102-91f7-fc796747aac3",
+              "name": "slack_channel",
+              "type": "string",
+              "value": "#pricing"
+            }
+          ]
+        }
+      },
+      "id": "d4d7e303-fc83-5583-a6f5-fda93146f82f",
+      "name": "Your settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Competitors"
+        }
+      },
+      "id": "eaecff3a-cc20-58e6-a6ec-050e9a5d17d1",
+      "name": "Read competitors",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        620,
+        560
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "My rates"
+        }
+      },
+      "id": "f1b99d9a-a707-574b-ae64-6a3c0bf00527",
+      "name": "Read my rates",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        840,
+        380
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Your settings').first().json.api_base }}/account",
+        "options": {
+          "timeout": 60000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth"
+      },
+      "id": "318fa1bb-e0ee-53dd-9639-d3de240b5755",
+      "name": "Check credit balance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1150,
+        380
+      ],
+      "executeOnce": true,
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Which competitor prices to ask for today: the next nights every day, later nights once a week (in rotation),\n// trimmed to fit min(your cap, your balance), nearest dates first. Prices are kept in History, so a night checked\n// on another day still has a recent price.\nconst s = $('Your settings').first().json;\nconst account = $input.first().json.data || {};\nconst available = Number((account.credits || {}).available || 0);\nconst PRICE_CREDITS = 3; // one price costs 3 credits; failed, sold-out and empty answers cost 0\nconst today = new Date();\nconst dayNumber = Math.floor(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) / 86400000);\nconst iso = (d) => d.toISOString().slice(0, 10);\nconst competitors = $('Read competitors').all().map((i) => i.json)\n  .filter((c) => c.listing_id && c.platform && String(c.active || 'yes').toLowerCase() !== 'no');\nconst checks = [];\nfor (let d = 1; d <= Number(s.nights_ahead); d++) {\n  const daily = d <= Number(s.check_daily_nights);\n  if (!daily && (dayNumber + d) % Number(s.check_others_every_days) !== 0) continue;\n  const checkIn = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + d));\n  const checkOut = new Date(checkIn.getTime() + Number(s.nights) * 86400000);\n  for (const c of competitors) {\n    checks.push({\n      name: c.name || c.listing_id, platform: String(c.platform).toLowerCase().trim(), listing_id: String(c.listing_id).trim(),\n      check_in: iso(checkIn), check_out: iso(checkOut), nights: Number(s.nights), adults: Number(s.adults), currency: s.currency,\n    });\n  }\n}\nconst cap = Math.min(Number(s.max_credits_per_run), available);\nconst fit = Math.max(0, Math.floor(cap / PRICE_CREDITS));\nreturn checks.map((c, i) => ({ json: { ...c, run: i < fit, planned: checks.length, fit: Math.min(fit, checks.length),\n  cut: Math.max(0, checks.length - fit), available, cap_credits: Number(s.max_credits_per_run), attempts: 0, polls: 0 } }));"
+      },
+      "id": "5625c745-693e-55a0-82e5-6be04bb337e7",
+      "name": "Plan today's checks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e1d11452-2164-575d-8afe-5fc8b7e838d1",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.run }}"
+            }
+          ]
+        }
+      },
+      "id": "b4931a63-4416-5c59-a426-6ba4c67e95e5",
+      "name": "Keep the checks that fit",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "looseTypeValidation": true
+        },
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "d7a22d83-41af-5e65-9647-2759cdd15ad7",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "leftValue": "={{ $json.cut }}",
+              "rightValue": 0
+            }
+          ]
+        }
+      },
+      "id": "caf40732-d24b-5295-8f60-fa6bd31a56fd",
+      "name": "Any checks over budget?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        560
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.slack_channel }}"
+        },
+        "text": "=Rate recommender: {{ $json.cut }} of {{ $json.planned }} prices skipped today to stay within {{ $json.cap_credits }} credits (balance {{ $json.available }}). The nearest nights were checked first.",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "37aad200-5d9f-5234-baac-2db7029b0a70",
+      "name": "Warn about the budget",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        560
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.slack_channel }}"
+        },
+        "text": "=Rate recommender could not read your StayingAPI credit balance, so no prices were checked today: {{ $json.error.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "af62a781-9802-5287-a99b-58991ad58c97",
+      "name": "Warn: balance not read",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1150,
+        560
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "1cc94640-0beb-5071-a63b-1ab5b87a8772",
+      "name": "One price at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1900,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Your settings').first().json.api_base }}/price",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "platform",
+              "value": "={{ $json.platform }}"
+            },
+            {
+              "name": "listingId",
+              "value": "={{ $json.listing_id }}"
+            },
+            {
+              "name": "checkIn",
+              "value": "={{ $json.check_in }}"
+            },
+            {
+              "name": "checkOut",
+              "value": "={{ $json.check_out }}"
+            },
+            {
+              "name": "adults",
+              "value": "={{ $json.adults }}"
+            },
+            {
+              "name": "currency",
+              "value": "={{ $json.currency }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth"
+      },
+      "id": "04610e79-f0b9-58f0-8bae-a7301c393480",
+      "name": "Request price from StayingAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2120,
+        380
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads one StayingAPI answer: a price, a job still running (202), a rate limit (429), a \"no rate\" (0 credits) or a failure.\nconst NO_RATE = ['no_availability', 'price_not_found', 'listing_not_found'];\nconst MAX_POLLS = 96; // polls at least 5 seconds apart: about 8 minutes per price\nlet ctx;\nif ($prevNode.name === 'Check slow price job') ctx = $('Wait as the API asks').item.json;\nelse {\n  try { ctx = $('Wait before retrying').item.json; } catch (e) { ctx = $('One price at a time').item.json; }\n}\nconst keep = ['name', 'platform', 'listing_id', 'is_me', 'check_in', 'check_out', 'nights', 'adults', 'currency', 'attempts', 'polls', 'job_id'];\nconst base = {};\nfor (const k of keep) if (ctx[k] !== undefined) base[k] = ctx[k];\nbase.attempts = Number(base.attempts || 0);\nbase.polls = Number(base.polls || 0);\nconst res = $input.first().json;\nconst code = res.statusCode;\nconst body = res.body && typeof res.body === 'object' ? res.body : {};\nconst headers = res.headers || {};\nconst retryAfter = parseInt(headers['retry-after'] || '', 10);\nconst data = body.data || {};\nconst meta = body.meta || {};\nconst err = body.error || data.error || (res.error ? { code: 'network_error', message: String(res.error.message || res.error), retryable: true } : null);\nconst finish = (status, extra) => [{ json: { ...base, state: status === 'ok' ? 'ok' : status === 'no rate' ? 'norate' : 'failed', status, ...extra } }];\nconst retryOrFail = (e) => {\n  if (base.attempts < 1) {\n    return [{ json: { ...base, state: 'retry', attempts: base.attempts + 1, polls: 0, job_id: '', wait_s: Math.max(5, isNaN(retryAfter) ? 30 : retryAfter) } }];\n  }\n  return finish('failed', { error: e.code || 'failed', request_id: e.requestId || meta.requestId || '', credits: 0 });\n};\nif (code === 202 || data.status === 'pending' || data.status === 'running') {\n  const polls = base.polls + ($prevNode.name === 'Check slow price job' ? 1 : 0);\n  if (polls >= MAX_POLLS) return finish('failed', { error: 'timed_out', request_id: meta.requestId || '', credits: 0 });\n  return [{ json: { ...base, state: 'pending', job_id: data.jobId || base.job_id, polls, wait_s: Math.max(5, isNaN(retryAfter) ? 5 : retryAfter) } }];\n}\nconst result = data.status === 'completed' ? (data.result || {}) : data;\nif (!err && result && result.totalPrice !== undefined && result.totalPrice !== null) {\n  return finish('ok', {\n    total_price: result.totalPrice, currency: result.currency || base.currency, price_basis: result.priceBasis || '',\n    warnings: (meta.warnings || []).map((w) => w.code || w).join(', '), credits: meta.creditsCharged === undefined ? 0 : meta.creditsCharged,\n    request_id: meta.requestId || '',\n  });\n}\nif (err && NO_RATE.includes(err.code)) return finish('no rate', { error: err.code, credits: 0, request_id: err.requestId || meta.requestId || '' });\nif (code === 429 || (err && err.retryable)) return retryOrFail(err || { code: 'rate_limit_exceeded' });\nreturn finish('failed', { error: (err && err.code) || `http_${code}`, credits: 0, request_id: (err && err.requestId) || meta.requestId || '' });"
+      },
+      "id": "4270ad59-7269-5901-b00d-0ca8eb6c7bde",
+      "name": "Read price or job status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "537a334b-173e-51e4-ad5b-0a4e95f0b5d8",
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "ok",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "ok"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "19eded41-89ce-570c-903b-88677083f79c",
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "norate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "norate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "58afe9d8-44c6-57a5-96bc-6d415575dd16",
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "failed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "55df2328-37e6-5cc5-ba89-73744d22dc7a",
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "pending",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "pending"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "82e8277f-66e6-5fbb-94ab-e40a3f3f2201",
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "retry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "retry"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "290843e3-247d-52a1-89dc-7955e3647b8c",
+      "name": "Route by price status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2560,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $json.wait_s }}",
+        "unit": "seconds"
+      },
+      "id": "98f127ec-3547-5235-8df0-dce5cdb8cd77",
+      "name": "Wait as the API asks",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2780,
+        200
+      ],
+      "webhookId": "a4d7091e-39e1-5054-a922-0f7d0ebec477"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Your settings').first().json.api_base }}/jobs/{{ $json.job_id }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 60000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth"
+      },
+      "id": "c237a12f-e7fd-5a8a-86b3-d67409dd46f7",
+      "name": "Check slow price job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3000,
+        200
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ $json.wait_s }}",
+        "unit": "seconds"
+      },
+      "id": "6d96fba5-d65e-57d7-9428-3fa06f8b7500",
+      "name": "Wait before retrying",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2780,
+        560
+      ],
+      "webhookId": "2e73ff22-62f2-55ef-a6b9-c9c20532737a"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "History"
+        }
+      },
+      "id": "bd63cc87-ba98-5e16-a9d6-8163490f4daf",
+      "name": "Read price history",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3220,
+        380
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Today's answers as History rows (a price, \"no rate\" or a failure).\nconst runDate = new Date().toISOString().slice(0, 10);\nreturn $('One price at a time').all(0).map((i) => i.json).map((t) => ({ json: {\n  run_date: runDate, name: t.name, platform: t.platform, listing_id: t.listing_id, check_in: t.check_in, nights: t.nights,\n  status: t.status, total_price: t.total_price === undefined ? '' : t.total_price, currency: t.currency || '', price_basis: t.price_basis || '',\n  warnings: t.warnings || '', credits: t.credits || 0, request_id: t.request_id || '', error: t.error || '',\n} }));"
+      },
+      "id": "8744e4b6-a196-544a-86e1-612ac8dbb458",
+      "name": "Collect today's prices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3440,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "columns": {
+          "value": {},
+          "schema": [],
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": []
+        },
+        "options": {},
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "History"
+        }
+      },
+      "id": "e7fca5fe-d21d-54da-8df0-c75730853655",
+      "name": "Save prices to History",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3660,
+        380
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// recommend: market position and a rule-based suggested nightly rate for each check-in date.\n// The number always comes from these rules; an AI may only explain it. Same code in the live and sample steps.\nfunction recommend(prices, myRates, s, today) {\n  const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));\n  const pct = (a, b) => ((a - b) / b) * 100;\n  const median = (xs) => {\n    const a = [...xs].sort((x, y) => x - y);\n    const m = Math.floor(a.length / 2);\n    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;\n  };\n  const set = (k) => Number(s[k]);\n  const mine = {};\n  // Dates in My rates: YYYY-MM-DD is safest; other formats the sheet returns (for example 3/12/2027) are read as calendar dates.\n  const day = (v) => {\n    const t = String(v).trim();\n    if (/^\\d{4}-\\d{2}-\\d{2}/.test(t)) return t.slice(0, 10);\n    const d = new Date(t);\n    return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;\n  };\n  for (const r of myRates) if (r && r.date && day(r.date) && num(r.my_rate) !== null) mine[day(r.date)] = num(r.my_rate);\n  const dates = [...new Set(prices.map((p) => p.check_in))].sort();\n  return dates.map((date) => {\n    const rows = prices.filter((p) => p.check_in === date);\n    const answered = rows.filter((p) => p.status === 'ok' || p.status === 'no rate');\n    const soldOut = answered.filter((p) => p.status === 'no rate').length;\n    const priced = rows.filter((p) => p.status === 'ok' && num(p.total_price) !== null);\n    // Compare like with like: use the price basis most competitors have on this date, leave the others out.\n    const count = {};\n    for (const p of priced) count[p.price_basis || 'unknown'] = (count[p.price_basis || 'unknown'] || 0) + 1;\n    const basis = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b))[0] || '';\n    const nightly = priced.filter((p) => (p.price_basis || 'unknown') === basis)\n      .map((p) => num(p.total_price) / Math.max(1, num(p.nights) || 1));\n    const my = mine[date] === undefined ? null : mine[date];\n    const share = answered.length ? (soldOut / answered.length) * 100 : 0;\n    const out = {\n      date, my_rate: my === null ? '' : my, suggestion: '', change_pct: '', currency: (priced[0] || rows[0] || {}).currency || s.currency,\n      median: '', cheapest: '', my_rank: '', gap: '', gap_pct: '', sold_out_pct: answered.length ? Math.round(share) : '',\n      competitors_priced: nightly.length, price_basis: basis, reason: '',\n    };\n    if (nightly.length < set('min_competitors')) {\n      out.reason = `no suggestion: ${nightly.length} competitor price(s) on one basis, ${set('min_competitors')} needed`;\n      return out;\n    }\n    const med = median(nightly);\n    out.median = Math.round(med);\n    out.cheapest = Math.round(Math.min(...nightly));\n    const reasons = [`median ${out.median}`];\n    if (priced.length > nightly.length) reasons.push(`${priced.length - nightly.length} price(s) on another basis left out`);\n    if (my !== null) {\n      out.my_rank = 1 + nightly.filter((v) => v < my).length;\n      out.gap = Math.round(my - med);\n      out.gap_pct = Number(pct(my, med).toFixed(1));\n    }\n    let target = med * (1 + set('position_pct') / 100);\n    if (set('position_pct')) reasons.push(`your position ${set('position_pct') > 0 ? '+' : ''}${set('position_pct')}%`);\n    const daysOut = Math.round((Date.parse(date) - Date.parse(today)) / 86400000);\n    if (answered.length && share >= set('sold_out_high_pct')) {\n      target *= 1 + set('demand_step_pct') / 100;\n      reasons.push(`${Math.round(share)}% sold out: +${set('demand_step_pct')}%`);\n    } else if (answered.length && soldOut === 0 && daysOut <= 7) {\n      target *= 1 - set('demand_step_pct') / 100;\n      reasons.push(`none sold out ${daysOut} day(s) out: -${set('demand_step_pct')}%`);\n    }\n    if (my !== null) {\n      const hi = my * (1 + set('max_move_pct') / 100);\n      const lo = my * (1 - set('max_move_pct') / 100);\n      if (target > hi) { target = hi; reasons.push(`capped at +${set('max_move_pct')}% from your rate`); }\n      if (target < lo) { target = lo; reasons.push(`capped at -${set('max_move_pct')}% from your rate`); }\n    }\n    if (target < set('floor')) { target = set('floor'); reasons.push(`held at your floor ${set('floor')}`); }\n    if (target > set('ceiling')) { target = set('ceiling'); reasons.push(`held at your ceiling ${set('ceiling')}`); }\n    out.suggestion = Math.round(target);\n    if (my !== null) out.change_pct = Number(pct(out.suggestion, my).toFixed(1));\n    out.reason = reasons.join('; ');\n    return out;\n  });\n}// Latest answer per competitor and night: today's first, else History no older than the weekly rotation.\nconst s = $('Your settings').first().json;\nconst todayIso = new Date().toISOString().slice(0, 10);\nconst oldest = new Date(Date.now() - (Number(s.check_others_every_days) + 1) * 86400000).toISOString().slice(0, 10);\nconst key = (r) => `${r.platform}|${r.listing_id}|${String(r.check_in).slice(0, 10)}`;\nconst latest = {};\nconst consider = (r) => {\n  if (!r || !r.listing_id || !r.check_in || String(r.run_date) < oldest || String(r.check_in).slice(0, 10) <= todayIso) return;\n  if (r.status !== 'ok' && r.status !== 'no rate') return;\n  const k = key(r);\n  if (!latest[k] || String(r.run_date) >= String(latest[k].run_date)) latest[k] = { ...r, check_in: String(r.check_in).slice(0, 10) };\n};\n$('Read price history').all().map((i) => i.json).forEach(consider);\n$('Collect today\\'s prices').all().map((i) => i.json).forEach(consider);\nconst myRates = $('Read my rates').all().map((i) => i.json);\nreturn recommend(Object.values(latest), myRates, s, todayIso).map((r) => ({ json: { run_date: todayIso, ...r } }));"
+      },
+      "id": "2188ccd6-150a-57c4-9a0e-521a85f3fe1b",
+      "name": "Suggest a rate per night",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3880,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "looseTypeValidation": true
+        },
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1339d32c-cc71-56f3-8767-00515ee36189",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Your settings').first().json.use_ai_explanations }}"
+            },
+            {
+              "id": "6a1781ba-6ec3-5a51-a7df-c1ebf5159820",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ String($json.suggestion) }}"
+            }
+          ]
+        }
+      },
+      "id": "866829c5-719b-5c5b-9b8b-dd5b5ced4983",
+      "name": "AI explanations on?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4100,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Explain this suggested nightly rate to a hotel or holiday rental owner in one plain sentence of at most 25 words. Use only these facts. Do not change or round the numbers and give no other advice.\nNight: {{ $json.date }}\nYour current rate: {{ $json.my_rate }} {{ $json.currency }}\nSuggested rate: {{ $json.suggestion }} {{ $json.currency }}\nCompetitor median: {{ $json.median }}, cheapest: {{ $json.cheapest }}, sold out: {{ $json.sold_out_pct }}%\nRules applied: {{ $json.reason }}"
+      },
+      "id": "21d77de8-766f-5d5a-917c-78b5bf9efc4c",
+      "name": "Explain each suggestion",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        4320,
+        380
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "06797ea9-99e4-57a1-b649-ca4053f821ee",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4320,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pair each AI sentence with its date. The number is never taken from the AI; a missing sentence falls back later.\nconst rows = $('AI explanations on?').all(0).map((i) => i.json);\nreturn $input.all().map((i, n) => ({ json: { ...rows[n], explanation: String(i.json.text || '').trim() } }));"
+      },
+      "id": "d315fd54-fb6a-5f09-9bec-c07e61e7274f",
+      "name": "Add the explanations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4540,
+        380
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "05c921f6-5a7b-563c-ba57-31c07d4c47ba",
+      "name": "Merge all nights",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        4760,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One row per night for the Suggested rates tab. Without an AI sentence, the rule reasons are the explanation.\nconst s = $('Your settings').first().json;\nreturn $input.all().map((i) => i.json).sort((a, b) => String(a.date).localeCompare(String(b.date))).map((r) => ({ json: {\n  run_date: r.run_date, date: r.date, my_rate: r.my_rate, suggestion: r.suggestion, change_pct: r.change_pct, currency: r.currency,\n  median: r.median, cheapest: r.cheapest, my_rank: r.my_rank, gap: r.gap, gap_pct: r.gap_pct, sold_out_pct: r.sold_out_pct,\n  competitors_priced: r.competitors_priced, price_basis: r.price_basis, reason: r.reason,\n  explanation: r.explanation || r.reason, status: s.ask_approval ? 'waiting for approval' : 'suggested',\n} }));"
+      },
+      "id": "6b92bcc6-4bac-591f-bcf4-bf038870068d",
+      "name": "Finish the rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4980,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One Slack message: the biggest suggested changes first. Suggestions only; nothing is changed anywhere else.\nconst rows = $input.all().map((i) => i.json);\nif (!rows.length) return [];\nconst withSuggestion = rows.filter((r) => r.suggestion !== '');\nconst ranked = withSuggestion.filter((r) => r.change_pct !== '').sort((a, b) => Math.abs(b.change_pct) - Math.abs(a.change_pct));\nconst top = (ranked.length ? ranked : withSuggestion).slice(0, 5);\nconst line = (r) => `- ${r.date}: ${r.suggestion} ${r.currency}` + (r.my_rate !== '' ? ` (yours ${r.my_rate}, ${r.change_pct > 0 ? '+' : ''}${r.change_pct}%)` : '')\n  + `. Median ${r.median}, ${r.sold_out_pct}% sold out. ${r.explanation === r.reason ? 'Rules: ' + r.reason : r.explanation}`;\nconst none = rows.length - withSuggestion.length;\nconst message = `Suggested nightly rates, ${rows[0].run_date} (suggestions only; you decide): ${withSuggestion.length} night(s)`\n  + (none ? `, ${none} without enough comparable competitor prices` : '') + '.\\n'\n  + [...top.map(line), 'All nights are in the Suggested rates tab of your sheet.'].join('\\n');\nreturn [{ json: { message, nights: rows.length } }];"
+      },
+      "id": "4a6566a3-5541-595d-bd70-cb99d045f68d",
+      "name": "Build Slack digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5200,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "looseTypeValidation": true
+        },
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ad77c599-12ec-53b6-97f3-2c8faf6b2fb3",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Your settings').first().json.ask_approval }}"
+            }
+          ]
+        }
+      },
+      "id": "10b1feb8-f85d-583d-859b-56ad138bfa3b",
+      "name": "Approval on?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5420,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.slack_channel }}"
+        },
+        "message": "={{ $json.message }}\n\nApprove to mark these suggestions as approved in your sheet, or Skip.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve",
+            "disapproveLabel": "Skip"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 12,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "id": "15f68701-6f13-5d35-bb2c-f9f30be6734e",
+      "name": "Ask for approval in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        5640,
+        200
+      ],
+      "webhookId": "9b702759-b1b2-5530-aa7b-497faa9829e2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Approve or Skip in Slack sets the status of every night in today's suggestions.\nconst approved = Boolean((($json || {}).data || {}).approved);\nreturn $('Finish the rows').all().map((i) => ({ json: { ...i.json, status: approved ? 'approved' : 'skipped' } }));"
+      },
+      "id": "1400c7aa-63ce-5486-8674-770765017cbf",
+      "name": "Apply the answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5860,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.slack_channel }}"
+        },
+        "text": "={{ $json.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "cf55bbe8-db5b-524f-bf56-bdb0dbdbcd27",
+      "name": "Post digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        5640,
+        560
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// No approval step: save the nights as suggestions.\nreturn $('Finish the rows').all().map((i) => ({ json: { ...i.json, status: 'suggested' } }));"
+      },
+      "id": "28cf91d4-a09d-5ddb-8479-58251b2766e5",
+      "name": "Mark as suggested",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5860,
+        560
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1ecf25dd-d75c-5cf6-af70-7cc8b3e2d4d2",
+      "name": "Merge before saving",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        6080,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "columns": {
+          "value": {},
+          "schema": [],
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": []
+        },
+        "options": {},
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Suggested rates"
+        }
+      },
+      "id": "253eeda0-9690-59b4-8208-63769a38a63a",
+      "name": "Save suggested rates",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        6300,
+        380
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prices that failed today (they cost 0 credits), with request ids to quote to StayingAPI support.\nconst failed = $input.all().map((i) => i.json).filter((r) => r.status === 'failed');\nif (!failed.length) return [];\nconst lines = failed.map((r) => `- ${r.name}, check-in ${r.check_in}: ${r.error || 'failed'}${r.request_id ? ' (requestId ' + r.request_id + ')' : ''}`);\nreturn [{ json: { message: `Rate recommender: ${failed.length} price(s) failed today and cost nothing. The next run tries again.\\n` + lines.join('\\n') } }];"
+      },
+      "id": "b6ad6741-ca69-538e-9f4c-989f2ebad833",
+      "name": "List failed prices",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3220,
+        920
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').first().json.slack_channel }}"
+        },
+        "text": "={{ $json.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "2e9ee9bb-b18e-5a33-8c8d-29714f985337",
+      "name": "Post failed prices to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3440,
+        920
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {},
+      "id": "3703e974-5019-571c-8081-5a7ffa78f371",
+      "name": "If the run crashes",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        3660,
+        920
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Your settings').params.assignments.assignments.find(a => a.name === 'slack_channel').value }}"
+        },
+        "text": "=Rate recommender stopped at {{ $json.execution.lastNodeExecuted }}: {{ $json.execution.error.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "b095ba39-1444-5b43-bc4a-c89e247f083d",
+      "name": "Post crash alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3880,
+        920
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {},
+      "id": "8e467a91-4138-598a-896b-7ae81d36f7cd",
+      "name": "Try with sample data",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        40,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fictional sample data: six competitors and your rates over three nights. No accounts, no calls.\nconst sample = {\n \"label\": \"Fictional sample data (no accounts, no credits): six competitors over three nights; prices change in real life.\",\n \"today\": \"2027-03-10\",\n \"prices\": [\n  {\n   \"name\": \"Harbour Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-harbour-hotel\",\n   \"check_in\": \"2027-03-12\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 118,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Old Town Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-old-town-hotel\",\n   \"check_in\": \"2027-03-12\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 125,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Riva Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-riva-hotel\",\n   \"check_in\": \"2027-03-12\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 131,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Seaview Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-seaview-apartment\",\n   \"check_in\": \"2027-03-12\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 138,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Garden Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-garden-apartment\",\n   \"check_in\": \"2027-03-12\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 129,\n   \"price_basis\": \"displayed_stay_price\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Stone House Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-stone-house-apartment\",\n   \"check_in\": \"2027-03-12\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 145,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Harbour Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-harbour-hotel\",\n   \"check_in\": \"2027-03-13\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 142,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Old Town Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-old-town-hotel\",\n   \"check_in\": \"2027-03-13\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 150,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Riva Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-riva-hotel\",\n   \"check_in\": \"2027-03-13\",\n   \"nights\": 1,\n   \"status\": \"no rate\",\n   \"total_price\": \"\",\n   \"price_basis\": \"\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Seaview Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-seaview-apartment\",\n   \"check_in\": \"2027-03-13\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 155,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Garden Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-garden-apartment\",\n   \"check_in\": \"2027-03-13\",\n   \"nights\": 1,\n   \"status\": \"no rate\",\n   \"total_price\": \"\",\n   \"price_basis\": \"\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Stone House Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-stone-house-apartment\",\n   \"check_in\": \"2027-03-13\",\n   \"nights\": 1,\n   \"status\": \"no rate\",\n   \"total_price\": \"\",\n   \"price_basis\": \"\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Harbour Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-harbour-hotel\",\n   \"check_in\": \"2027-03-20\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 145,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Old Town Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-old-town-hotel\",\n   \"check_in\": \"2027-03-20\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 149,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Riva Hotel\",\n   \"platform\": \"booking\",\n   \"listing_id\": \"sample-riva-hotel\",\n   \"check_in\": \"2027-03-20\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 152,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Seaview Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-seaview-apartment\",\n   \"check_in\": \"2027-03-20\",\n   \"nights\": 1,\n   \"status\": \"no rate\",\n   \"total_price\": \"\",\n   \"price_basis\": \"\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Garden Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-garden-apartment\",\n   \"check_in\": \"2027-03-20\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 158,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  },\n  {\n   \"name\": \"Stone House Apartment\",\n   \"platform\": \"airbnb\",\n   \"listing_id\": \"sample-stone-house-apartment\",\n   \"check_in\": \"2027-03-20\",\n   \"nights\": 1,\n   \"status\": \"ok\",\n   \"total_price\": 160,\n   \"price_basis\": \"quoted_total\",\n   \"currency\": \"EUR\"\n  }\n ],\n \"my_rates\": [\n  {\n   \"date\": \"2027-03-12\",\n   \"my_rate\": 135\n  },\n  {\n   \"date\": \"2027-03-13\",\n   \"my_rate\": 150\n  },\n  {\n   \"date\": \"2027-03-20\",\n   \"my_rate\": 150\n  }\n ]\n};\nreturn [{ json: sample }];"
+      },
+      "id": "eb759520-c8e2-5761-b45c-fe673f81c435",
+      "name": "Sample data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "be1c521f-d440-5539-8d0b-2718d63dab29",
+              "name": "floor",
+              "type": "number",
+              "value": 120
+            },
+            {
+              "id": "2a65e560-ae47-556b-ac13-ef61f3af6664",
+              "name": "ceiling",
+              "type": "number",
+              "value": 300
+            },
+            {
+              "id": "9ab56af9-3caa-5401-adad-e54582a3cdee",
+              "name": "position_pct",
+              "type": "number",
+              "value": 0
+            },
+            {
+              "id": "f5462673-4ed3-5496-8d7f-27f1554a9cb0",
+              "name": "sold_out_high_pct",
+              "type": "number",
+              "value": 50
+            },
+            {
+              "id": "c0212353-43d7-5a95-9c11-1a33cd372a6d",
+              "name": "demand_step_pct",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "cf9ab720-65cd-579b-9abd-5a16ce74bd16",
+              "name": "max_move_pct",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "4067370c-5c2c-56b1-910f-459419f8a54d",
+              "name": "min_competitors",
+              "type": "number",
+              "value": 3
+            },
+            {
+              "id": "310fbb3a-35f4-5e9a-86bf-7d77178b5e65",
+              "name": "currency",
+              "type": "string",
+              "value": "EUR"
+            }
+          ]
+        }
+      },
+      "id": "d44959a9-83ac-56ca-97e3-67cbbc6ecbb1",
+      "name": "Sample settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// recommend: market position and a rule-based suggested nightly rate for each check-in date.\n// The number always comes from these rules; an AI may only explain it. Same code in the live and sample steps.\nfunction recommend(prices, myRates, s, today) {\n  const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));\n  const pct = (a, b) => ((a - b) / b) * 100;\n  const median = (xs) => {\n    const a = [...xs].sort((x, y) => x - y);\n    const m = Math.floor(a.length / 2);\n    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;\n  };\n  const set = (k) => Number(s[k]);\n  const mine = {};\n  // Dates in My rates: YYYY-MM-DD is safest; other formats the sheet returns (for example 3/12/2027) are read as calendar dates.\n  const day = (v) => {\n    const t = String(v).trim();\n    if (/^\\d{4}-\\d{2}-\\d{2}/.test(t)) return t.slice(0, 10);\n    const d = new Date(t);\n    return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;\n  };\n  for (const r of myRates) if (r && r.date && day(r.date) && num(r.my_rate) !== null) mine[day(r.date)] = num(r.my_rate);\n  const dates = [...new Set(prices.map((p) => p.check_in))].sort();\n  return dates.map((date) => {\n    const rows = prices.filter((p) => p.check_in === date);\n    const answered = rows.filter((p) => p.status === 'ok' || p.status === 'no rate');\n    const soldOut = answered.filter((p) => p.status === 'no rate').length;\n    const priced = rows.filter((p) => p.status === 'ok' && num(p.total_price) !== null);\n    // Compare like with like: use the price basis most competitors have on this date, leave the others out.\n    const count = {};\n    for (const p of priced) count[p.price_basis || 'unknown'] = (count[p.price_basis || 'unknown'] || 0) + 1;\n    const basis = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b))[0] || '';\n    const nightly = priced.filter((p) => (p.price_basis || 'unknown') === basis)\n      .map((p) => num(p.total_price) / Math.max(1, num(p.nights) || 1));\n    const my = mine[date] === undefined ? null : mine[date];\n    const share = answered.length ? (soldOut / answered.length) * 100 : 0;\n    const out = {\n      date, my_rate: my === null ? '' : my, suggestion: '', change_pct: '', currency: (priced[0] || rows[0] || {}).currency || s.currency,\n      median: '', cheapest: '', my_rank: '', gap: '', gap_pct: '', sold_out_pct: answered.length ? Math.round(share) : '',\n      competitors_priced: nightly.length, price_basis: basis, reason: '',\n    };\n    if (nightly.length < set('min_competitors')) {\n      out.reason = `no suggestion: ${nightly.length} competitor price(s) on one basis, ${set('min_competitors')} needed`;\n      return out;\n    }\n    const med = median(nightly);\n    out.median = Math.round(med);\n    out.cheapest = Math.round(Math.min(...nightly));\n    const reasons = [`median ${out.median}`];\n    if (priced.length > nightly.length) reasons.push(`${priced.length - nightly.length} price(s) on another basis left out`);\n    if (my !== null) {\n      out.my_rank = 1 + nightly.filter((v) => v < my).length;\n      out.gap = Math.round(my - med);\n      out.gap_pct = Number(pct(my, med).toFixed(1));\n    }\n    let target = med * (1 + set('position_pct') / 100);\n    if (set('position_pct')) reasons.push(`your position ${set('position_pct') > 0 ? '+' : ''}${set('position_pct')}%`);\n    const daysOut = Math.round((Date.parse(date) - Date.parse(today)) / 86400000);\n    if (answered.length && share >= set('sold_out_high_pct')) {\n      target *= 1 + set('demand_step_pct') / 100;\n      reasons.push(`${Math.round(share)}% sold out: +${set('demand_step_pct')}%`);\n    } else if (answered.length && soldOut === 0 && daysOut <= 7) {\n      target *= 1 - set('demand_step_pct') / 100;\n      reasons.push(`none sold out ${daysOut} day(s) out: -${set('demand_step_pct')}%`);\n    }\n    if (my !== null) {\n      const hi = my * (1 + set('max_move_pct') / 100);\n      const lo = my * (1 - set('max_move_pct') / 100);\n      if (target > hi) { target = hi; reasons.push(`capped at +${set('max_move_pct')}% from your rate`); }\n      if (target < lo) { target = lo; reasons.push(`capped at -${set('max_move_pct')}% from your rate`); }\n    }\n    if (target < set('floor')) { target = set('floor'); reasons.push(`held at your floor ${set('floor')}`); }\n    if (target > set('ceiling')) { target = set('ceiling'); reasons.push(`held at your ceiling ${set('ceiling')}`); }\n    out.suggestion = Math.round(target);\n    if (my !== null) out.change_pct = Number(pct(out.suggestion, my).toFixed(1));\n    out.reason = reasons.join('; ');\n    return out;\n  });\n}const s = $json;\nconst sample = $('Sample data').first().json;\nconst settings = { ...s }; delete settings.nights; delete settings.label;\nreturn [{ json: { ...settings, floor: Number(s.floor), label: sample.label, nights: recommend(sample.prices, sample.my_rates, settings, sample.today) } }];"
+      },
+      "id": "c55d8916-0b7c-5a34-b2ce-601bfecb61d5",
+      "name": "Sample: suggest rates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5732e559-cd2d-5d84-ba3a-b7cf0be5c409",
+              "name": "floor",
+              "type": "number",
+              "value": 140
+            }
+          ]
+        }
+      },
+      "id": "5e6dbffe-85be-5843-b3c6-dc6484f16bbe",
+      "name": "Change ONE setting",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// recommend: market position and a rule-based suggested nightly rate for each check-in date.\n// The number always comes from these rules; an AI may only explain it. Same code in the live and sample steps.\nfunction recommend(prices, myRates, s, today) {\n  const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));\n  const pct = (a, b) => ((a - b) / b) * 100;\n  const median = (xs) => {\n    const a = [...xs].sort((x, y) => x - y);\n    const m = Math.floor(a.length / 2);\n    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;\n  };\n  const set = (k) => Number(s[k]);\n  const mine = {};\n  // Dates in My rates: YYYY-MM-DD is safest; other formats the sheet returns (for example 3/12/2027) are read as calendar dates.\n  const day = (v) => {\n    const t = String(v).trim();\n    if (/^\\d{4}-\\d{2}-\\d{2}/.test(t)) return t.slice(0, 10);\n    const d = new Date(t);\n    return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;\n  };\n  for (const r of myRates) if (r && r.date && day(r.date) && num(r.my_rate) !== null) mine[day(r.date)] = num(r.my_rate);\n  const dates = [...new Set(prices.map((p) => p.check_in))].sort();\n  return dates.map((date) => {\n    const rows = prices.filter((p) => p.check_in === date);\n    const answered = rows.filter((p) => p.status === 'ok' || p.status === 'no rate');\n    const soldOut = answered.filter((p) => p.status === 'no rate').length;\n    const priced = rows.filter((p) => p.status === 'ok' && num(p.total_price) !== null);\n    // Compare like with like: use the price basis most competitors have on this date, leave the others out.\n    const count = {};\n    for (const p of priced) count[p.price_basis || 'unknown'] = (count[p.price_basis || 'unknown'] || 0) + 1;\n    const basis = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b))[0] || '';\n    const nightly = priced.filter((p) => (p.price_basis || 'unknown') === basis)\n      .map((p) => num(p.total_price) / Math.max(1, num(p.nights) || 1));\n    const my = mine[date] === undefined ? null : mine[date];\n    const share = answered.length ? (soldOut / answered.length) * 100 : 0;\n    const out = {\n      date, my_rate: my === null ? '' : my, suggestion: '', change_pct: '', currency: (priced[0] || rows[0] || {}).currency || s.currency,\n      median: '', cheapest: '', my_rank: '', gap: '', gap_pct: '', sold_out_pct: answered.length ? Math.round(share) : '',\n      competitors_priced: nightly.length, price_basis: basis, reason: '',\n    };\n    if (nightly.length < set('min_competitors')) {\n      out.reason = `no suggestion: ${nightly.length} competitor price(s) on one basis, ${set('min_competitors')} needed`;\n      return out;\n    }\n    const med = median(nightly);\n    out.median = Math.round(med);\n    out.cheapest = Math.round(Math.min(...nightly));\n    const reasons = [`median ${out.median}`];\n    if (priced.length > nightly.length) reasons.push(`${priced.length - nightly.length} price(s) on another basis left out`);\n    if (my !== null) {\n      out.my_rank = 1 + nightly.filter((v) => v < my).length;\n      out.gap = Math.round(my - med);\n      out.gap_pct = Number(pct(my, med).toFixed(1));\n    }\n    let target = med * (1 + set('position_pct') / 100);\n    if (set('position_pct')) reasons.push(`your position ${set('position_pct') > 0 ? '+' : ''}${set('position_pct')}%`);\n    const daysOut = Math.round((Date.parse(date) - Date.parse(today)) / 86400000);\n    if (answered.length && share >= set('sold_out_high_pct')) {\n      target *= 1 + set('demand_step_pct') / 100;\n      reasons.push(`${Math.round(share)}% sold out: +${set('demand_step_pct')}%`);\n    } else if (answered.length && soldOut === 0 && daysOut <= 7) {\n      target *= 1 - set('demand_step_pct') / 100;\n      reasons.push(`none sold out ${daysOut} day(s) out: -${set('demand_step_pct')}%`);\n    }\n    if (my !== null) {\n      const hi = my * (1 + set('max_move_pct') / 100);\n      const lo = my * (1 - set('max_move_pct') / 100);\n      if (target > hi) { target = hi; reasons.push(`capped at +${set('max_move_pct')}% from your rate`); }\n      if (target < lo) { target = lo; reasons.push(`capped at -${set('max_move_pct')}% from your rate`); }\n    }\n    if (target < set('floor')) { target = set('floor'); reasons.push(`held at your floor ${set('floor')}`); }\n    if (target > set('ceiling')) { target = set('ceiling'); reasons.push(`held at your ceiling ${set('ceiling')}`); }\n    out.suggestion = Math.round(target);\n    if (my !== null) out.change_pct = Number(pct(out.suggestion, my).toFixed(1));\n    out.reason = reasons.join('; ');\n    return out;\n  });\n}const s = $json;\nconst sample = $('Sample data').first().json;\nconst settings = { ...s }; delete settings.nights; delete settings.label;\nreturn [{ json: { ...settings, floor: Number(s.floor), label: sample.label, nights: recommend(sample.prices, sample.my_rates, settings, sample.today) } }];"
+      },
+      "id": "7c51a8a9-8a6c-5aa7-b48e-346c3aa24e2d",
+      "name": "Sample: suggest at new floor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The run's own sentence: how changing your floor changes the suggestion.\nconst a = $('Sample: suggest rates').first().json;\nconst b = $json;\nconst fmt = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });\nconst changed = b.nights.filter((n, i) => n.suggestion !== a.nights[i].suggestion).map((n, i) => [a.nights.find((x) => x.date === n.date), n]);\nconst last = (r) => r.reason.split('; ').pop();\nconst parts = changed.map(([x, y]) => `${fmt(y.date)} ${x.suggestion} (${last(x)}) becomes ${y.suggestion} (${last(y)})`);\nconst same = b.nights.length - changed.length;\nconst sentence = `Floor ${a.floor} to ${b.floor}: ` + (parts.length ? parts.join('; ') : 'no night changes')\n  + (same ? `; ${same} other night${same === 1 ? '' : 's'} unchanged.` : '.');\nreturn [{ json: { label: a.label, sentence, at_first_floor: a.nights, at_new_floor: b.nights } }];"
+      },
+      "id": "3626d384-ca7f-5b20-aead-e50d15eec084",
+      "name": "Describe the change",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        1300
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every morning at 7": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Your settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your settings": {
+      "main": [
+        [
+          {
+            "node": "Read competitors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read competitors": {
+      "main": [
+        [
+          {
+            "node": "Read my rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read my rates": {
+      "main": [
+        [
+          {
+            "node": "Check credit balance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check credit balance": {
+      "main": [
+        [
+          {
+            "node": "Plan today's checks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Warn: balance not read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan today's checks": {
+      "main": [
+        [
+          {
+            "node": "Keep the checks that fit",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Any checks over budget?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any checks over budget?": {
+      "main": [
+        [
+          {
+            "node": "Warn about the budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep the checks that fit": {
+      "main": [
+        [
+          {
+            "node": "One price at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One price at a time": {
+      "main": [
+        [
+          {
+            "node": "Read price history",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request price from StayingAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request price from StayingAPI": {
+      "main": [
+        [
+          {
+            "node": "Read price or job status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read price or job status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read price or job status": {
+      "main": [
+        [
+          {
+            "node": "Route by price status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by price status": {
+      "main": [
+        [
+          {
+            "node": "One price at a time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "One price at a time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "One price at a time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait as the API asks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait before retrying",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait as the API asks": {
+      "main": [
+        [
+          {
+            "node": "Check slow price job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check slow price job": {
+      "main": [
+        [
+          {
+            "node": "Read price or job status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read price or job status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait before retrying": {
+      "main": [
+        [
+          {
+            "node": "Request price from StayingAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read price history": {
+      "main": [
+        [
+          {
+            "node": "Collect today's prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect today's prices": {
+      "main": [
+        [
+          {
+            "node": "Save prices to History",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "List failed prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save prices to History": {
+      "main": [
+        [
+          {
+            "node": "Suggest a rate per night",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Suggest a rate per night": {
+      "main": [
+        [
+          {
+            "node": "AI explanations on?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI explanations on?": {
+      "main": [
+        [
+          {
+            "node": "Explain each suggestion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge all nights",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Explain each suggestion",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain each suggestion": {
+      "main": [
+        [
+          {
+            "node": "Add the explanations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add the explanations": {
+      "main": [
+        [
+          {
+            "node": "Merge all nights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge all nights": {
+      "main": [
+        [
+          {
+            "node": "Finish the rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finish the rows": {
+      "main": [
+        [
+          {
+            "node": "Build Slack digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Slack digest": {
+      "main": [
+        [
+          {
+            "node": "Approval on?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval on?": {
+      "main": [
+        [
+          {
+            "node": "Ask for approval in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Post digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for approval in Slack": {
+      "main": [
+        [
+          {
+            "node": "Apply the answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post digest to Slack": {
+      "main": [
+        [
+          {
+            "node": "Mark as suggested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply the answer": {
+      "main": [
+        [
+          {
+            "node": "Merge before saving",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as suggested": {
+      "main": [
+        [
+          {
+            "node": "Merge before saving",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge before saving": {
+      "main": [
+        [
+          {
+            "node": "Save suggested rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List failed prices": {
+      "main": [
+        [
+          {
+            "node": "Post failed prices to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If the run crashes": {
+      "main": [
+        [
+          {
+            "node": "Post crash alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Try with sample data": {
+      "main": [
+        [
+          {
+            "node": "Sample data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample data": {
+      "main": [
+        [
+          {
+            "node": "Sample settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample settings": {
+      "main": [
+        [
+          {
+            "node": "Sample: suggest rates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample: suggest rates": {
+      "main": [
+        [
+          {
+            "node": "Change ONE setting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Change ONE setting": {
+      "main": [
+        [
+          {
+            "node": "Sample: suggest at new floor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample: suggest at new floor": {
+      "main": [
+        [
+          {
+            "node": "Describe the change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
