@@ -18,7 +18,7 @@ Give an AI agent first-class access to accommodation data without pasting an API
 
 ## Steps
 
-1. **Add StayingAPI as a custom MCP connector** — In Claude.ai (or Claude Desktop / Cursor) add a custom connector with the server URL https://mcp.stayingapi.com/mcp. No API key is pasted into the agent.
+1. **Add StayingAPI as a custom MCP connector** — In Claude (claude.ai or Claude Desktop) add a custom connector with the server URL https://mcp.stayingapi.com/mcp. In Claude Code run claude mcp add --transport http stayingapi https://mcp.stayingapi.com/mcp; in Cursor add the URL to ~/.cursor/mcp.json. No API key is pasted into the agent.
 2. **Authorize once (OAuth 2.1 + PKCE)** — Complete the browser OAuth prompt — with dynamic client registration — to link the connector to your StayingAPI account and its credit balance. Usage is metered to that account.
 3. **Scout in the conversation** — Ask the agent to find stays, compare a property across OTAs, or check availability. It calls search_stays, compare_prices, check_availability and the other read-only tools directly.
 4. **Get answers in the flow of the chat** — The agent reads the unified-schema results and answers inline — the cheapest cross-OTA rate, bookable dates, or a ranked shortlist — no glue code, no keys in the prompt.
@@ -31,8 +31,9 @@ comparison, availability, reviews — without managing an API key.
 
 ## Connect
 
-1. Add a custom connector with URL `https://mcp.stayingapi.com/mcp` (Claude.ai connector settings, or
-   `claude_desktop_config.json` for Desktop/Cursor).
+1. Connect `https://mcp.stayingapi.com/mcp`: in Claude (claude.ai or Desktop) as a custom connector under
+   Connectors; in Claude Code with `claude mcp add --transport http stayingapi https://mcp.stayingapi.com/mcp`;
+   in Cursor in `~/.cursor/mcp.json` as `{"mcpServers":{"stayingapi":{"url":"https://mcp.stayingapi.com/mcp"}}}`.
 2. Complete the OAuth 2.1 + PKCE prompt in the browser (dynamic client registration — nothing to
    pre-register). The connector is linked to your account and metered there.
 
