@@ -16,3 +16,4 @@ One portable `SKILL.md` per workflow — install into any agent runtime that rea
 - [Booking-ready cheapest-link resolver](cheapest-link-resolver.md) — Resolve a property + dates to the single cheapest booking link (with price and OTA) as clean JSON, for a concierge bot, a "book now" button, or an internal tool.
 - [Event / peak-date demand radar](event-radar.md) — Watch supply and prices around an event or peak date-window in a city and get alerted when demand tightens.
 - [Portfolio price, rating & reviews feed](portfolio-feed.md) — A daily digest across a saved set of listings — price, rating and recent reviews per listing in one report.
+- [Nightly rate recommender](rate-recommender.md) — Every morning, price your competitors on Booking.com and Airbnb and get a suggested rate for each of the next 14 nights, with the reason, in Google Sheets and Slack.
