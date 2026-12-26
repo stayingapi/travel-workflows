@@ -39,7 +39,7 @@ Number-free by design — costs live on the [pricing page](https://stayingapi.co
 
 ## Related repositories
 
-Part of the StayingAPI open resource set — one unified accommodation-data API across Airbnb, Booking.com, Vrbo and Google Hotels, with a REST API, a native MCP server, and importable workflows.
+Part of the StayingAPI open resource set: one accommodation-data API across Airbnb, Booking.com, Vrbo, Google Hotels and Expedia (a search only includes Expedia when platforms names it), with a REST API, a native MCP server and importable workflows.
 
 - [airbnb-api](https://github.com/stayingapi/airbnb-api)
 - [booking-com-api](https://github.com/stayingapi/booking-com-api)
@@ -60,4 +60,4 @@ Part of the StayingAPI open resource set — one unified accommodation-data API 
 
 **Get your free key — no card → <https://stayingapi.com/signup>** · [Docs](https://stayingapi.com/docs) · [Pricing](https://stayingapi.com/pricing) · [Status](https://status.stayingapi.com)
 
-Built with [StayingAPI](https://stayingapi.com) — trusted, ToS-clean, real-time accommodation data across Airbnb, Booking.com, Vrbo and Google Hotels, normalized to one schema. REST + a native MCP server.
+Built with [StayingAPI](https://stayingapi.com): live accommodation data across Airbnb, Booking.com, Vrbo, Google Hotels and Expedia, normalized to one schema. REST + a native MCP server.
